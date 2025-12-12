@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sydnee — Web App</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Your site-wide CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+
+<body style="background-color:#FFF7FA;">
+
+  <!-- ✅ Navigation -->
+  <header class="header" style="margin-bottom: 2.5rem;">
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="resume.html">Résumé</a>
+      <a href="scratch.html">Scratch Page</a>
+      <a href="webapp.html" class="active">Web App</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- GAME CARD -->
+    <section class="card">
+      <h1>Pixel Pet Deluxe</h1>
+      <p class="subtitle">Choose a tiny companion, care for them, and keep their little world in balance.</p>
+
+      <!-- Setup: Pet Selection -->
+      <div id="setup">
+        <p>Choose your pet:</p>
+        <div class="pet-choice-group">
+          <span class="pet-choice" onclick="selectPetChoice(this, '🍓')">🍓</span>
+          <span class="pet-choice" onclick="selectPetChoice(this, '⭐')">⭐</span>
+          <span class="pet-choice" onclick="selectPetChoice(this, '🌙')">🌙</span>
+        </div>
+        <button class="button" onclick="confirmPetChoice()">Next</button>
+      </div>
+
+      <!-- Setup: Name Input -->
+      <div id="name-section" style="display:none;">
+        <p>What would you like to name your pet?</p>
+        <input id="pet-name-input" type="text" placeholder="Enter a name" />
+        <button class="button" onclick="goToDifficulty()">Next</button>
+      </div>
+
+      <!-- Setup: Difficulty Selection -->
+      <div id="difficulty-section" style="display:none;">
+        <p>Choose difficulty:</p>
+        <select id="difficulty-select" class="difficulty-select">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+        <button class="button" onclick="startGame()">Start Game</button>
+      </div>
+
+      <!-- Game Section -->
+      <div id="game" style="display:none;">
+        <h2 id="pet-name" style="color:#B84A62; font-family:Fraunces;"></h2>
+
+        <div class="pet" id="pet">😊</div>
+
+        <div class="stats" id="stats"></div>
+
+        <!-- Progress Bars -->
+        <div class="bar-label">Hunger</div>
+        <div class="bar"><div class="fill hunger-fill" id="hunger-bar"></div></div>
+
+        <div class="bar-label">Happiness</div>
+        <div class="bar"><div class="fill happiness-fill" id="happiness-bar"></div></div>
+
+        <div class="bar-label">Energy</div>
+        <div class="bar"><div class="fill energy-fill" id="energy-bar"></div></div>
+
+        <div class="mood" id="mood-text"></div>
+
+        <!-- Action Buttons -->
+        <button class="button" onclick="feed()">Feed</button>
+        <button class="button" onclick="play()">Play</button>
+        <button class="button" onclick="rest()">Rest</button>
+        <button class="button" id="pause-btn" onclick="togglePause()">Pause</button>
+
+        <div class="message" id="message"></div>
+
+        <!-- Game Over Card -->
+        <div id="game-over-card" style="display:none; margin-top:2rem;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <style>
+    .card {
+      background-color: #FFFFFF;
+      padding: 2rem;
+      margin: 1.8rem 0;
+      border-radius: 20px;
+      border: 1px solid #F5C3D1;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .pet {
+      font-size: 5rem;
+      margin: 1rem 0;
+      transition: transform 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .level-up {
+      animation: pop 0.6s ease, glow 1s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes glow {
+      0% { text-shadow: 0 0 10px #ff6b81; }
+      100% { text-shadow: none; }
+    }
+
+    .bar {
+      height: 14px;
+      border-radius: 10px;
+      background-color: #F5C3D1;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .hunger-fill { background-color: #ff6b81; }
+    .happiness-fill { background-color: #FFD166; }
+    .energy-fill { background-color: #06D6A0; }
+
+    .pet-choice {
+      font-size: 2rem;
+      margin: 0 0.3rem;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid transparent;
+      transition: 0.15s ease;
+    }
+
+    .pet-choice.selected {
+      border-color: #D96A85;
+      background-color: #FFE3EE;
+    }
+
+    #game-over-card {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+  </style>
+
+  <script>
+    let hunger = 5, happiness = 5, energy = 5, level = 1;
+    let petName = "", petEmoji = "😊", alive = true;
+    let selectedEmoji = null;
+    let difficulty = "medium";
+    let paused = false;
+
+    const decayRates = {
+  easy:   { hunger: 1.0, happiness: 0.8, energy: 0.8 },
+  medium: { hunger: 1.6, happiness: 1.3, energy: 1.3 },
+  hard:   { hunger: 2.4, happiness: 2.0, energy: 2.0 }
+};
+    function selectPetChoice(el, emoji) {
+      document.querySelectorAll(".pet-choice").forEach(e => e.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedEmoji = emoji;
+    }
+
+    function confirmPetChoice() {
+      if (!selectedEmoji) return;
+      petEmoji = selectedEmoji;
+      document.getElementById("setup").style.display = "none";
+      document.getElementById("name-section").style.display = "block";
+    }
+
+    function goToDifficulty() {
+      const input = document.getElementById("pet-name-input").value.trim();
+      if (!input) return;
+      petName = input;
+      document.getElementById("name-section").style.display = "none";
+      document.getElementById("difficulty-section").style.display = "block";
+    }
+
+    function startGame() {
+      difficulty = document.getElementById("difficulty-select").value;
+      document.getElementById("difficulty-section").style.display = "none";
+      document.getElementById("game").style.display = "block";
+      document.getElementById("pet-name").textContent = petName + " — Level " + level;
+      updatePet();
+    }
+
+    function togglePause() {
+      paused = !paused;
+      document.getElementById("pause-btn").textContent = paused ? "Resume" : "Pause";
+    }
+
+    function getMoodText() {
+      if (!alive) return `${petName} is fast asleep.`;
+      if (hunger >= 9) return `${petName} is very hungry.`;
+      if (energy <= 2) return `${petName} is worn out.`;
+      if (happiness <= 2) return `${petName} is feeling low.`;
+      if (happiness >= 8 && energy >= 7 && hunger <= 4) return `${petName} is thriving.`;
+      return `${petName} is doing okay.`;
+    }
+
+    function updatePet() {
+      const pet = document.getElementById("pet");
+      const stats = document.getElementById("stats");
+      const message = document.getElementById("message");
+      const gameOverCard = document.getElementById("game-over-card");
+      const moodText = document.getElementById("mood-text");
+
+      hunger = Math.min(12, Math.max(0, hunger));
+      happiness = Math.min(10, Math.max(-1, happiness));
+      energy = Math.min(10, Math.max(-1, energy));
+
+      stats.textContent = `Hunger: ${hunger.toFixed(1)} • Happiness: ${happiness.toFixed(1)} • Energy: ${energy.toFixed(1)}`;
+
+      document.getElementById("hunger-bar").style.width = (hunger / 12 * 100) + "%";
+      document.getElementById("happiness-bar").style.width = (Math.max(0, happiness) / 10 * 100) + "%";
+      document.getElementById("energy-bar").style.width = (Math.max(0, energy) / 10 * 100) + "%";
+
+      if (!alive) {
+        moodText.textContent = getMoodText();
+        return;
+      }
+
+      if (hunger >= 12 || happiness <= -1 || energy <= -1) {
+        alive = false;
+        pet.textContent = "😴";
+
+        gameOverCard.style.display = "flex";
+        gameOverCard.innerHTML = `
+          <div style="
+            background:#FFE3EE;
+            border:1px solid #F5C3D1;
+            padding:1.5rem;
+            border-radius:16px;
+            text-align:center;
+          ">
+            <p style="font-size:1.2rem; color:#B84A62; margin-bottom:1rem;">
+              ${petName} has fallen into a deep sleep.
+            </p>
+            <p style="font-size:1rem; color:#B84A62;">
+              Refresh the page to start a new game.
+            </p>
+          </div>
+        `;
+
+        moodText.textContent = getMoodText();
+        return;
+      }
+
+      if (hunger >= 9) pet.textContent = "🍽️";
+      else if (energy <= 2) pet.textContent = "😴";
+      else if (happiness <= 2) pet.textContent = "😢";
+      else if (happiness >= 8 && energy >= 7 && hunger <= 4) pet.textContent = "🤩";
+      else pet.textContent = petEmoji;
+
+      moodText.textContent = getMoodText();
+
+      if (happiness >= 8 && energy >= 7 && hunger <= 4) {
+        level++;
+        document.getElementById("pet-name").textContent = petName + " — Level " + level;
+        pet.classList.add("level-up");
+        setTimeout(() => pet.classList.remove("level-up"), 600);
+        message.textContent = `${petName} leveled up!`;
+      } else {
+        message.textContent = "";
+      }
+    }
+
+    function feed() {
+      if (!alive || paused) return;
+      hunger = Math.max(0, hunger - 2);
+      happiness = Math.min(10, happiness + 1);
+      updatePet();
+    }
+
+    function play() {
+      if (!alive || paused) return;
+      happiness = Math.min(10, happiness + 2);
+      energy = Math.max(-1, energy - 1.5);
+      updatePet();
+    }
+
+    function rest() {
+      if (!alive || paused) return;
+      energy = Math.min(10, energy + 3);
+      hunger = Math.min(12, hunger + 1);
+      updatePet();
+    }
+
+    setInterval(() => {
+      if (!alive || paused) return;
+
+      hunger += decayRates[difficulty].hunger;
+      happiness -= decayRates[difficulty].happiness;
+      energy -= decayRates[difficulty].energy;
+
+      if (hunger >= 9) happiness -= decayRates[difficulty].happiness * 0.6;
+      if (hunger >= 10) energy -= decayRates[difficulty].energy * 0.5;
+
+      updatePet();
+    }, 5000);
+
+  </script>
+
+</body>
+</html>

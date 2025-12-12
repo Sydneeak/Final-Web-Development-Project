@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sydnee — Résumé</title>
+
+  <!-- Fonts to match the site aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    .resume-nav {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center; /* ✅ centered tabs */
+    }
+
+    .resume-nav a {
+      background: #f3b8c4;
+      color: #4a4a4a;
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid #e7a7b4;
+    }
+
+    .resume-nav a:hover {
+      background: #e7a7b4;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="resume.html" class="active">Résumé</a>
+      <a href="scratch.html">Scratch Page</a>
+      <a href="webapp.html">Web App</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ✅ RESUME TITLE NOW IN A CARD WITH BACKGROUND -->
+    <section class="card resume-title-card">
+      <h1>Résumé</h1>
+      <p class="resume-subtitle">Education, experience, skills, and achievements</p>
+    </section>
+
+    <div class="resume-nav">
+      <a href="#education">Education</a>
+      <a href="#experience">Work Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#awards">Awards</a>
+    </div>
+
+    <!-- EDUCATION -->
+    <section id="education" class="card">
+      <h2>Education</h2>
+      <ul>
+        <li>
+          Brigham Young University  
+          Undeclared, exploring business and design pathways  
+          <br>Expected Apr 2029
+        </li>
+        <li>AP Scholar with Honors</li>
+        <li>Great Oak High School</li>
+      </ul>
+    </section>
+
+    <!-- WORK EXPERIENCE -->
+    <section id="experience" class="card">
+      <h2>Work Experience</h2>
+      <ul>
+        <li>
+          <strong>Team Member | Del Taco, Temecula CA</strong>  
+          Apr 2023 to Jun 2025
+          <ul>
+            <li>Delivered friendly, accurate service in a fast paced, high volume restaurant.</li>
+            <li>Supported coworkers, maintained smooth operations, and trained new team members.</li>
+            <li>Resolved guest concerns professionally, ensuring positive experiences and repeat visits.</li>
+            <li>Handled cash, card, and mobile transactions with reliability and attention to detail.</li>
+            <li>Received the "Best Greeting" award for excellence in guest service.</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="card">
+      <h2>Skills</h2>
+      <ul>
+        <li>Customer service and guest relations</li>
+        <li>Teamwork and collaboration</li>
+        <li>Multitasking and time management in high volume settings</li>
+        <li>Conflict resolution and problem solving</li>
+        <li>Cash handling and POS systems</li>
+        <li>Reliability, efficiency, and adaptability</li>
+      </ul>
+    </section>
+
+    <!-- AWARDS -->
+    <section id="awards" class="card">
+      <h2>Awards</h2>
+      <ul>
+        <li>AP Scholar with Honors</li>
+        <li>"Best Greeting" Award, Del Taco</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <small>© 2025 Sydnee</small>
+  </footer>
+</body>
+</html>
